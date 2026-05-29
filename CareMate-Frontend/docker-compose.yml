@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  caremate-frontend:
+    build: .
+    container_name: caremate-frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_BASE_URL=http://caremate-backend:8080/api
+      - VITE_UPLOADS_BASE_URL=http://caremate-backend:8080/uploads
+    networks:
+      - caremate-network
+    depends_on:
+      - caremate-backend
+
+networks:
+  caremate-network:
+    external: true

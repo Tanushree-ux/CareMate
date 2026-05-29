@@ -1,0 +1,19 @@
+ALTER TABLE notifications
+DROP CONSTRAINT notifications_type_check;
+
+ALTER TABLE notifications
+ADD CONSTRAINT notifications_type_check
+CHECK (type IN (
+    'BOOKING_CREATED',
+    'BOOKING_ACCEPTED',
+    'BOOKING_REJECTED',
+    'BOOKING_COMPLETED',
+    'BOOKING_CANCELLED',
+    'REVIEW_RECEIVED',
+    'PAYMENT_RECEIVED',
+    'SUBSCRIPTION_EXPIRING',
+    'SUBSCRIPTION_EXPIRED',
+    'PROFILE_UPDATED',
+    'GENERAL',
+    'NEW_BOOKING'
+));

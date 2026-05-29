@@ -1,0 +1,51 @@
+-- ============================================================
+-- V5__fix_nurse_specializations_constraint.sql
+-- Fixes the check constraint on nurse_specializations table
+-- Your V3 already created the table structure correctly,
+-- but the check constraint on the 'category' column needs
+-- to be updated to match the new PatientCategory enum values
+-- ============================================================
+
+-- Drop old constraint if it exists (may have wrong enum values)
+ALTER TABLE nurse_specializations
+    DROP CONSTRAINT IF EXISTS nurse_specializations_category_check;
+
+ALTER TABLE nurse_specializations
+    DROP CONSTRAINT IF EXISTS chk_nurse_specialization_category;
+
+-- Add updated constraint with all current PatientCategory enum values
+ALTER TABLE nurse_specializations
+    ADD CONSTRAINT nurse_specializations_category_check
+    CHECK (category IN (
+        'POST_HOSPITAL',
+        'ELDERLY',
+        'CHRONIC_ILLNESS',
+        'MOTHER_BABY',
+        'FULL_BED_REST',
+        'PARTIAL_BED_REST',
+        'CRITICAL_PATIENT',
+        'WHEELCHAIR_DEPENDENT',
+        'MENTALLY_CHALLENGED',
+        'SPECIAL_NEEDS',
+        'SHORT_TERM_CARE'
+    ));
+
+-- Also fix nurse_booking_durations constraint to include WEEKLY and MONTHLY
+ALTER TABLE nurse_booking_durations
+    DROP CONSTRAINT IF EXISTS nurse_booking_durations_booking_duration_check;
+
+ALTER TABLE nurse_booking_durations
+    ADD CONSTRAINT nurse_booking_durations_booking_duration_check
+    CHECK (booking_duration IN (
+        'HOURLY',
+        'EIGHT_HOURS',
+        'TWELVE_HOURS',
+        'FULL_DAY',
+        'WEEKLY',
+        'MONTHLY'
+    ));
+
+DO $$
+BEGIN
+    RAISE NOTICE 'V5 complete: nurse_specializations and nurse_booking_durations constraints updated';
+END $$;

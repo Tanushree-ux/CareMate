@@ -1,0 +1,70 @@
+-- ============================================================
+-- V6__admin_module.sql
+-- Admin module support: indexes + admin table completeness
+-- NOTE: nurse_license_verification_logs already created in your V3
+-- This migration only adds missing indexes and admin column sync
+-- ============================================================
+
+-- ============================================================
+-- STEP 1: Ensure admins table has all required columns
+-- Your V3 may have added these already — all use IF NOT EXISTS
+-- ============================================================
+
+ALTER TABLE admins
+    ADD COLUMN IF NOT EXISTS full_name   VARCHAR(100),
+    ADD COLUMN IF NOT EXISTS is_active   BOOLEAN DEFAULT TRUE,
+    ADD COLUMN IF NOT EXISTS role        VARCHAR(20) DEFAULT 'ADMIN',
+    ADD COLUMN IF NOT EXISTS created_at  TIMESTAMP DEFAULT NOW(),
+    ADD COLUMN IF NOT EXISTS updated_at  TIMESTAMP DEFAULT NOW();
+
+-- ============================================================
+-- STEP 2: Admin dashboard query support indexes
+-- These make the admin dashboard queries fast
+-- ============================================================
+
+-- Nurse indexes
+CREATE INDEX IF NOT EXISTS idx_nurses_is_active
+    ON nurses(is_active);
+
+CREATE INDEX IF NOT EXISTS idx_nurses_status_is_active
+    ON nurses(status, is_active);
+
+CREATE INDEX IF NOT EXISTS idx_nurses_verification_is_active
+    ON nurses(verification_status, is_active);
+
+-- Patient indexes
+CREATE INDEX IF NOT EXISTS idx_patients_is_active_created
+    ON patients(is_active, created_at DESC);
+
+-- Booking indexes
+CREATE INDEX IF NOT EXISTS idx_bookings_status_created
+    ON bookings(status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_created_at
+    ON bookings(created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_completed_at
+    ON bookings(completed_at DESC) WHERE completed_at IS NOT NULL;
+
+-- Subscription indexes
+CREATE INDEX IF NOT EXISTS idx_subscriptions_plan_active
+    ON subscriptions(plan, is_active);
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_created_at
+    ON subscriptions(created_at DESC);
+
+-- Review indexes
+CREATE INDEX IF NOT EXISTS idx_reviews_created_at
+    ON reviews(created_at DESC);
+
+-- Verification log indexes
+CREATE INDEX IF NOT EXISTS idx_verification_logs_admin_id
+    ON nurse_license_verification_logs(admin_id);
+
+CREATE INDEX IF NOT EXISTS idx_verification_logs_new_status
+    ON nurse_license_verification_logs(new_status);
+
+DO $$
+BEGIN
+    RAISE NOTICE 'V6 complete: Admin module indexes created, admins table synced';
+END $$;
